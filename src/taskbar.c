@@ -115,6 +115,18 @@ void update_windows() {
 }
 
 void draw_taskbar(int start_hovered) {
+    /* Clean up dead windows first */
+    for(int i = 0; i < num_tracked; i++) {
+        XWindowAttributes attrs;
+        if(!XGetWindowAttributes(dpy, tracked[i].win, &attrs) || attrs.map_state == IsUnmapped) {
+            /* Window is dead - remove it */
+            for(int j = i; j < num_tracked - 1; j++) {
+                tracked[j] = tracked[j + 1];
+            }
+            num_tracked--;
+            i--;
+        }
+    }
     fill_rect(0, 0, sw, BAR_H, COL_BG);
     set_color(0x333333);
     XDrawLine(dpy, bar, gc, 0, 0, sw, 0);

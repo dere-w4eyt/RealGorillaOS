@@ -55,7 +55,7 @@ char* icon_paths[] = {
 
 App apps[] = {
     {"Terminal",    ">_",       "DISPLAY=:1 xterm"},
-    {"Files",       "📁",       "DISPLAY=:1 pcmanfm /home/deen/"},
+    {"Files",       "📁",       "DISPLAY=:1 pcmanfm --no-desktop /home/deen/"},
     {"Firefox",     "🌐",       "firefox-esr"},
     {"Falkon",      "🌐",       "falkon --disable-gpu"},
     {"Settings",    "⚙️",       "/home/deen/RealGorillaOS/src/settings"},

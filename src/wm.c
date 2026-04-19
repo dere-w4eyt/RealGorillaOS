@@ -103,19 +103,15 @@ void frame_window(Window w) {
         PointerMotionMask|SubstructureNotifyMask);
     XReparentWindow(dpy, w, f, 0, TITLE_H);
     XMapWindow(dpy, f);
-    /* Removed XGrabButton - it was blocking clicks to the child window */
+    XGrabButton(dpy, Button1, AnyModifier, f, True,
+        ButtonPressMask|ButtonReleaseMask|PointerMotionMask,
+        GrabModeAsync, GrabModeAsync, None, None);
     clients[num_clients].frame = f;
     clients[num_clients].child = w;
     num_clients++;
 }
 
-int error_handler(Display* d, XErrorEvent* e) { 
-    /* Ignore BadWindow errors - window was already destroyed */
-    if(e->error_code == BadWindow) return 0;
-    /* Ignore BadMatch from focus issues */
-    if(e->error_code == BadMatch) return 0;
-    return 0;
-}
+int error_handler(Display* d, XErrorEvent* e) { return 0; }
 
 int main() {
     dpy      = XOpenDisplay(NULL);
@@ -152,12 +148,6 @@ int main() {
         else if(e.type==ButtonPress) {
             Client* c=find_by_frame(e.xbutton.window);
             if(c) {
-                /* Verify window still exists */
-                XWindowAttributes test;
-                if(!XGetWindowAttributes(dpy, c->frame, &test)) {
-                    remove_client(c->frame);
-                    return;
-                }
                 XWindowAttributes fa;
                 XGetWindowAttributes(dpy, c->frame, &fa);
                 int w=fa.width;
@@ -174,8 +164,7 @@ int main() {
                 /* Minimize button - 90 to 60px from right */
                 } else if(e.xbutton.x>=w-90 && e.xbutton.x<w-60 && e.xbutton.y>=0 && e.xbutton.y<=TITLE_H) {
                     XUnmapWindow(dpy, c->frame); XUnmapWindow(dpy, c->child);
-                } else if(e.xbutton.y <= TITLE_H) {
-                    /* Only drag when clicking titlebar area */
+                } else {
                     drag_frame=c->frame;
                     drag_x=e.xbutton.x_root;
                     drag_y=e.xbutton.y_root;
